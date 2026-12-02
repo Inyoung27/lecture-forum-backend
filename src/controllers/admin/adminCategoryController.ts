@@ -9,6 +9,20 @@ import { Prisma } from "../../generated/prisma/client.ts";
 import { AdminUpdateCategoryInputType } from "../../schemas/category/updateCategory.ts";
 import prisma from "../../config/prisma.ts";
 
+const getCategoryList = async (req: Request, res: Response) => {
+    try {
+        const result = await categoryService.getCategoryList();
+        res.status(200).json({
+            message: "카테고리 목록을 성공적으로 불러왔습니다.",
+            data: result,
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "카테고리 목록 조회 중 서버 에러가 발생되었습니다.",
+        });
+    }
+}
+
 const createCategory = async (req: Request, res: Response) => {
     try {
         // 사용자 확인 했고, 들어와야 되는 입력값에 대한 검증도 끝났음
@@ -120,6 +134,7 @@ const toggleCategoryStatus = async (req: Request<{ id: string }>, res: Response)
 }
 
 export default {
+    getCategoryList,
     createCategory,
     updateCategory,
     toggleCategoryStatus,

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { GenderType, RoleType } from "../../generated/prisma/enums.ts";
+import { GenderType } from "../../generated/prisma/enums.ts";
 
-// zod 패키지를 통해 검증할 Input 값에 대한 객체모양 생성
+// zod 패키지를 통해 검증할 Input값에 대한 객체모양 생성
 export const createUserSchema = z.object({
     username: z.string().min(4),
     password: z.string().min(6),
@@ -11,6 +11,6 @@ export const createUserSchema = z.object({
     gender: z.enum(GenderType),
 });
 
-// 위에서 만든 createUserSchema 는 조건을 건 "객체"를 만들어내는 일이라,
+// 위에서 만든 createUserSchema는 조건을 건 "객체"를 만들어내는 일이라,
 // 앞으로 다른 곳에서 사용할 수 있는 타입을 infer로 만들어냄
 export type CreateUserInputType = z.infer<typeof createUserSchema>;

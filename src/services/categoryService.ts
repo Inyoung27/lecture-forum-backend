@@ -14,10 +14,10 @@ const getCategoryList = async () => {
     // findMany() -> 여러 개의 행(row) 데이터를 가져올 때 사용할 수 있는 메소드
     return await prisma.category.findMany({
         orderBy: {
-            id: "desc"
-        }
+            id: "desc",
+        },
     });
-}
+};
 
 const createCategory = async (data: CategoryCreateInput) => {
     return await prisma.category.create({
@@ -28,15 +28,15 @@ const createCategory = async (data: CategoryCreateInput) => {
 const updateCategory = async (id: number, data: CategoryUpdateInput) => {
     // UPDATE category SET name = '뭐뭐' WHERE id = 2;
 
-    // data라는 매개변수에 { name: '뭐뭐'}
-    // update 메소드도 create와 마찬가지로, 업데이트가 "끝난" category 테이터를 반환
+    // data 라는 매개변수에 { name: '뭐뭐' }
+    // update 메소드도 create와 마찬가지로, 업데이트가 "끝난" category 데이터를 반환
     return await prisma.category.update({
         data,
         where: {
             id,
-        }
-    })
-}
+        },
+    });
+};
 
 const toggleCategoryStatus = async (id: number) => {
     // id값으로 조회해서 category 정보를 가져오고
@@ -48,7 +48,7 @@ const toggleCategoryStatus = async (id: number) => {
     }
 
     // status를 반대로 업데이트 하는 일
-    const newStatus: "ACTIVE" | "INACTIVE" =
+    const newStatus =
         category.status === CategoryState.ACTIVE ? CategoryState.INACTIVE : CategoryState.ACTIVE;
     const input: CategoryUpdateInput = {
         status: newStatus,
@@ -58,8 +58,9 @@ const toggleCategoryStatus = async (id: number) => {
     return await updateCategory(id, input);
 };
 
-    export default {
-        getCategoryList,
+export default {
+    getCategoryById,
+    getCategoryList,
     createCategory,
     updateCategory,
     toggleCategoryStatus,

@@ -4,6 +4,8 @@ import userService from "../services/userService.ts";
 import { UserCreateInput } from "../generated/prisma/models/User.ts";
 import passwordUtility from "../utils/password/passwordUtility.ts";
 import { CreateUserInputType } from "../schemas/user/createUser.ts";
+import jwtUtility from "../utils/jwt/jwtUtility.ts";
+import { LoginInputType } from "../schemas/user/login.ts";
 
 // userController 라는 이름의 "user"는
 // 경로 상에서 /user로 시작되는 요청이 들어오게 되는 곳이라서 userController임
@@ -83,7 +85,7 @@ const login = async (req: Request, res: Response) => {
     try {
         // login 이라는 기능은,
         // 들어온 비밀번호 값과 데이터베이스에서 조회해서 가져온 비밀번호 값을 비교하는 일
-        const { username, password } = req.body;
+        const { username, password }: LoginInputType = req.body;
 
         const user = await userService.getUserByUsername(username);
         if (!user || user.deletedAt) {
@@ -96,7 +98,35 @@ const login = async (req: Request, res: Response) => {
         }
 
         // 사용자 확인은 끝났고, 로그인 처리를 진행
-    } catch (error) {}
+
+        // 로그인 -> 이 사람은 "사용자"가 맞으니까, 내 안에서 통용될 수 있는 신분증을 발급해주는 일
+        // 인터넷에서 '통신'을 한다는건 지속적으로 유지되는 통신이 아니라, 원하는 내용만 보내주고 끊어지는 통신을 함
+        // 통신이 지속적으로 유지되는 '전화 통화' 방식이 아니라 한 번 보내고 끝나는 '편지' 방식을 취함
+        // 그렇기 때문에 매 번 요청을 보낼 때마다 사용자에 대한 확인이 필요함 <- 간소화를 위해 '로그인'이 필요한 것
+
+        // 신분증은 위조가 불가능해야 하고, 위조가 불가능하도록 장치를 해두어야 하는데,
+        // 위조 불가한 신분증을 만들어내기 위한 패키지 : jsonwebtoken (jwt)
+
+        const token = jwtUtility.generateToken(user.id);
+
+        // user 변수 안에 있는 내용 중 deletedAt과 password는 제외하고 나머지만 safeUserInfo에 저장
+        const { password: _, deletedAt, ...safeUserInfo } = user;
+
+        res.status(200).json({
+            user: safeUserInfo,
+            token,
+        });
+    } catch (error) {
+        if (error instanceof Error) {
+            if (error.message === "INVALID_CREDENTIALS") {
+                res.status(401).json({ message: "아이디 또는 비밀번호가 일치하지 않습니다." });
+                return;
+            }
+        }
+
+        console.log(error);
+        res.status(500).json({ message: "로그인 처리 중 서버 에러가 발생했습니다." });
+    }
 };
 
 const updateUser = (req: Request, res: Response) => {};

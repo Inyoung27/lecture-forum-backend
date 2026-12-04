@@ -164,7 +164,7 @@ const toggleCategoryStatus = async (req: Request<{ id: string }>, res: Response)
 
 export default {
     getCategoryList,
-    getCategoryByID,
+    getCategoryById,
     createCategory,
     updateCategory,
     toggleCategoryStatus,

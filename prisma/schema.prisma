@@ -88,5 +88,5 @@ model Post {
   // references에 들어가는 배열값 : fields의 값으로 찾아봐야되는 부모 칼럼
   user        User?     @relation(fields: [userId], references: [id])
   categoryId Int
-  category Category @relation(fields: [categoryId], references: [id])create
+  category Category @relation(fields: [categoryId], references: [id])
 }

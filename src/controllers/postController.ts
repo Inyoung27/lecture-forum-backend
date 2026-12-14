@@ -34,7 +34,7 @@ const getPostList = async (req: Request, res: Response) => {
     }
 };
 
-const getPostById = async (req: AuthRequest, res: Response) => {
+const getPostById = async (req: AuthRequest<{ id: string }>, res: Response) => {
     try {
         const id = Number(req.params.id);
         if (isNaN(id)) {
@@ -83,14 +83,14 @@ const createPost = async (req: AuthRequest, res: Response) => {
 
         // 서비스에게 전달할 DB에 적을 내용을 재조립함
 
-        // 외부에서 전달받은 option1Text, option2Text 는 undefined일 수 있음
-        // 재졻하고 있는 postData는 DB에 쓸 내용  + undefined는 Javascript 전용 타입임
+        // 외부에서 전달받은 option1Text, option2Text는 undefined일 수 있음
+        // 재조립 하고 있는 postData는 DB에 쓸 내용  + undefined는 Javascript 전용 타입임
         const postData: PostCreateInput = {
             title,
             content,
             option1Text: option1Text ?? null,
             option2Text: option2Text ?? null,
-            // 어떤 사용자가 이 글을 작성하려고 하는건지, 어떤 카테고리에 이 글을 작성하려고 하는 건지
+            // 어떤 사용자가 이 글을 작성하려고 하는건지, 어떤 카테고리에 이 글을 작성하려고 하는건지
             user: { connect: { id: user.id } },
             category: { connect: { id: categoryId } },
         };
@@ -103,9 +103,7 @@ const createPost = async (req: AuthRequest, res: Response) => {
         });
     } catch (error) {
         console.log(error);
-        res.status(500).json({
-            message: "게시글 작성 중 서버 오류가 발생되었습니다.",
-        });
+        res.status(500).json({ message: "게시글 작성 중 서버 오류가 발생되었습니다." });
     }
 };
 
@@ -148,13 +146,11 @@ const updatePost = async (req: AuthRequest, res: Response) => {
 
         // req.body 에서 입력값 꺼내고
         // 서비스에게 보낼 update 재조립
-        const { title, content, option1Text, option2Text }: UpdatePostInputType = req.body;
+        const { title, content }: UpdatePostInputType = req.body;
 
         const input: PostUpdateInput = {
             title,
             content,
-            option1Text: option1Text ?? null,
-            option2Text: option2Text ?? null,
         };
 
         // 서비스에게 보내고

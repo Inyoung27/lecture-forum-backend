@@ -58,24 +58,24 @@ async function seedPosts(count: number) {
         // 3. 게시글을 등록
 
         // 카테고리 배열 안에 있는 요소를 순회해가면서, 게시글 등록 요청을 해야함
-        // categories.map(() => {})      => 가공을 하여 새로운 배열을 만드는 일   (X)
+        // categories.map(() => {})         => 가공을 하여 새로운 배열을 만드는 일    (X)
         // for (let i = 0; i < categories.length; i++) {
         //     categories에 존재하는 요소 갯수만큼 반복해라
         // }
 
         // forof 는 배열이 존재할 때 그 배열 안의 요소 갯수만큼 순회시키고,
-        // 코드 블록 안에서 해당 요소의 값을 사용해야 할 때 유용함
+        // 코드 블록 안에서 해당 요소의 값을 사용해야 할 떄 유용함
         // for (const 지금 순회하고 있는 요소에 붙일 이름 of 순회하는 배열)
         for (const category of categories) {
             for (let i = 0; i < count; i++) {
                 const topic = mockPostList[Math.floor(Math.random() * mockPostList.length)];
                 if (!topic) {
-                    return;
+                    break;
                 }
 
                 const user = users[Math.floor(Math.random() * users.length)];
                 if (!user) {
-                    return;
+                    break;
                 }
 
                 const dummyData: PostCreateInput = {
@@ -100,14 +100,10 @@ async function seedPosts(count: number) {
     } catch (error) {
         console.log("시딩 작업 중 오류가 발생되었습니다.");
     } finally {
-        // 데이터베이스 연결을 끊어내는 메서드
-
         // express로 만든 백엔드 프로그램은 켜져있는 동안 데이터베이스 연결이 끊어지지 않음
         // 하지만 이 프로그램 자체는 일회성 프로그램이기 때문에 일이 끝나면 데이터베이스 연결을 끊어냄
         await prisma.$disconnect();
     }
-
-    // 4. 합쳐서 실행하는 함수
 }
 
 seedPosts(50).then(() => {});

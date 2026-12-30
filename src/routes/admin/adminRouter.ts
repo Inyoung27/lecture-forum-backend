@@ -3,6 +3,7 @@ import { authenticate, requiredAdmin } from "../../middlewares/auth.ts";
 import adminCategoryRouter from "./adminCategoryRouter.ts";
 import adminUserRouter from "./adminUserRouter.ts";
 import adminInquiryRouter from "./adminInquiryRouter.ts";
+import adminDashboardRouter from "./adminDashboardRouter.ts";
 import adminNoticeRouter from "./adminNoticeRouter.ts";
 
 // 관리자용 라우터 : /admin 가 붙어야 도착
@@ -17,5 +18,6 @@ router.use("/category", adminCategoryRouter);
 router.use("/user", adminUserRouter);
 router.use("/inquiry", adminInquiryRouter);
 router.use("/notice", adminNoticeRouter);
+router.use("/dashboard", adminDashboardRouter);
 
 export default router;
